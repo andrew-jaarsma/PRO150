@@ -8,4 +8,5 @@ canvas {
     background:black;
     margin:auto;
     display:block;
+    image-rendering: pixelated;
 }

@@ -1,6 +1,4 @@
-function randomInRange(min, max) {
-	return Math.floor(Math.random() * (max - min + 1) + min);
-}
+import randomInRange from "./RandomInRange.js";
 
 function calculateSquare(matrix,chunkSize,randomFactor) {
 	for(let i = 0; i < matrix.length - 1; i += chunkSize) {
@@ -72,7 +70,7 @@ const generateWorld = (matrix, randomFactor, cornerValue) => {
 	for(let y = 0; y < matrix.length; y ++) {
 		for(let x = 0; x < matrix.length; x++) {
 			if(matrix[y][x] < 0) matrix[y][x] = 0;
-			else if(matrix[y][x] > 6) matrix[y][x] = 6;
+			else if(matrix[y][x] > 2) matrix[y][x] = 2;
 		}
 	}
 
