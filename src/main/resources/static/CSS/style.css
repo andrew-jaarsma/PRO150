@@ -1,12 +1,115 @@
-html, body {
-    margin: 0px;
-    padding: 0px;
-    overflow: hidden;
-    background: black;
+:root {
+    --hue: 260;
 }
+
+@font-face {
+    font-family: "Jersey 20"; src: url("../Fonts/Jersey20-Regular.ttf");
+}
+
+.panel {
+    border: 2px solid hsl(var(--hue), 100%, 80%);
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.75);
+}
+
+html {
+    background:
+        linear-gradient(
+            to right,
+            hsl(var(--hue), 100%, 10%) 2px,
+            transparent 2px
+        ) 19px 19px,
+        linear-gradient(
+            150deg,
+            hsl(var(--hue), 100%, 7%) 24%,
+            hsl(var(--hue), 100%, 7%) 0,
+            hsl(var(--hue), 100%, 7%) 26%,
+            transparent 0,
+            transparent 74%,
+            hsl(var(--hue), 100%, 7%) 0,
+            hsl(var(--hue), 100%, 7%) 76%
+        ),
+        linear-gradient(
+            30deg,
+            hsl(var(--hue), 100%, 7%) 24%,
+            hsl(var(--hue), 100%, 7%) 0,
+            hsl(var(--hue), 100%, 7%) 26%,
+            transparent 0,
+            transparent 74%,
+            hsl(var(--hue), 100%, 7%) 0,
+            hsl(var(--hue), 100%, 7%) 76%
+        ),
+        linear-gradient(
+            90deg,
+            hsl(var(--hue), 100%, 7%) 2%,
+            hsl(var(--hue), 100%, 10%) 0,
+            hsl(var(--hue), 100%, 10%) 98%,
+            hsl(var(--hue), 100%, 7%) 0
+        )
+    ;
+    background-size: 40px 60px;
+}
+
+button, input, td {
+    font-family: "Jersey 20", serif;
+    color: hsl(var(--hue), 100%, 80%);
+}
+
+button, input {
+    margin: 5px;
+
+    border: 2px solid hsl(var(--hue), 100%, 80%);
+    border-radius: 3px;
+
+    background: #000;
+}
+
+button:hover {
+    background: hsl(var(--hue), 100%, 80%);
+
+    color: #000;
+}
+
+button:active {
+    background: hsl(var(--hue), 50%, 50%);
+}
+
 canvas {
-    background:black;
-    margin:auto;
-    display:block;
+    display: block;
+
     image-rendering: pixelated;
+
+    background: #000;
+}
+
+#login {
+    width: 100%;
+    margin: 0;
+}
+
+#mainTable {
+    width: 700px;
+    margin: 10px auto;
+}
+
+#game {
+    width: 512px;
+    height: 512px;
+    padding: 0;
+}
+
+#stats {
+    padding-left: 10px;
+    padding-right: 10px;
+    align-content: center;
+}
+
+#stats table {
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+#stats table, #stats th, #stats td {
+    border: thin solid white;
+    width: 100%;
 }

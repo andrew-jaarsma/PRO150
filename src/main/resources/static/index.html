@@ -7,9 +7,126 @@
 		<title>Planet Clearers</title>
 
 		<link rel="stylesheet" href="CSS/style.css" type="text/css">
+
+		<script>
+			var username, password;
+
+			function readCredentials() {
+				username = document.getElementById("username").value;
+                password = document.getElementById("password").value;
+			}
+
+			function getCredentials() {
+            	return username + ":" + password;
+            }
+		</script>
 	</head>
 	<body>
-		<canvas id="canvas" width="512" height="512"></canvas>
+		<table id="mainTable">
+			<tr>
+				<td colspan="2">
+					<table id="login" class="panel">
+						<td><input type="text", style="width: 280px" id="username" placeholder="USERNAME"/></td>
+						<td><input type="text", style="width: 280px" id="password" placeholder="PASSWORD"/></td>
+						<td><button onclick="readCredentials()">LOGIN</button></td>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td id="game" class="panel">
+					<canvas id="canvas" width="512px" height="512px"></canvas>
+				</td>
+				<td id="stats" class="panel">
+					<table>
+						<tr>
+							<td colspan="2" align="center">Alien Leaderboard</td>
+						</tr>
+						<tr>
+							<th>USERNAME</th>
+							<th>SCORE</th>
+						</tr>
+						<tr>
+							<td>Andrew</td>
+							<td>1000009</td>
+						</tr>
+						<tr>
+							<td>Ayo</td>
+							<td>100009</td>
+						</tr>
+						<tr>
+							<td>Devin</td>
+							<td>10009</td>
+						</tr>
+						<tr>
+							<td>Andrew</td>
+							<td>1009</td>
+						</tr>
+						<tr>
+							<td>Ayo</td>
+							<td>109</td>
+						</tr>
+					</table>
+					<table>
+						<tr>
+							<td colspan="2" align="center">Marine Leaderboard</td>
+						</tr>
+						<tr>
+							<th>USERNAME</th>
+							<th>SCORE</th>
+						</tr>
+						<tr>
+							<td>Andrew</td>
+							<td>1000009</td>
+						</tr>
+						<tr>
+							<td>Ayo</td>
+							<td>100009</td>
+						</tr>
+						<tr>
+							<td>Devin</td>
+							<td>10009</td>
+						</tr>
+						<tr>
+							<td>Andrew</td>
+							<td>1009</td>
+						</tr>
+						<tr>
+							<td>Ayo</td>
+							<td>109</td>
+						</tr>
+					</table>
+					<table>
+						<tr>
+							<td colspan="2" align="center">Rabbit Leaderboard</td>
+						</tr>
+						<tr>
+							<th>USERNAME</th>
+							<th>SCORE</th>
+						</tr>
+						<tr>
+							<td>Andrew</td>
+							<td>1000009</td>
+						</tr>
+						<tr>
+							<td>Ayo</td>
+							<td>100009</td>
+						</tr>
+						<tr>
+							<td>Devin</td>
+							<td>10009</td>
+						</tr>
+						<tr>
+							<td>Andrew</td>
+							<td>1009</td>
+						</tr>
+						<tr>
+							<td>Ayo</td>
+							<td>109</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
 	</body>
 	<footer>
 		<script src="JavaScript/main.js" type="module"></script>

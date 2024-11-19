@@ -3,12 +3,12 @@ import randomInRange from "./RandomInRange.js";
 function calculateSquare(matrix,chunkSize,randomFactor) {
 	for(let i = 0; i < matrix.length - 1; i += chunkSize) {
 		for(let j = 0; j < matrix.length - 1; j += chunkSize) {
-			const BOTTOM_RIGHT = matrix[j + chunkSize] ? matrix[j + chunkSize][i + chunkSize] : null;
-			const BOTTOM_LEFT  = matrix[j + chunkSize] ? matrix[j + chunkSize][i] : null;
-			const TOP_LEFT     = matrix[j][i];
-			const TOP_RIGHT    = matrix[j][i + chunkSize];
+			let BOTTOM_RIGHT = matrix[j + chunkSize] ? matrix[j + chunkSize][i + chunkSize] : null;
+			let BOTTOM_LEFT  = matrix[j + chunkSize] ? matrix[j + chunkSize][i] : null;
+			let TOP_LEFT     = matrix[j][i];
+			let TOP_RIGHT    = matrix[j][i + chunkSize];
 
-			const {count, sum} = [BOTTOM_RIGHT, BOTTOM_LEFT, TOP_LEFT, TOP_RIGHT].reduce(
+			let {count, sum} = [BOTTOM_RIGHT, BOTTOM_LEFT, TOP_LEFT, TOP_RIGHT].reduce(
 				(result, value) => {
 					if(isFinite(value) && value != null) {
 						result.sum += value;
@@ -25,16 +25,16 @@ function calculateSquare(matrix,chunkSize,randomFactor) {
 }
 
 function calculateDiamond(matrix, chunkSize, randomFactor) {
-	const half = chunkSize / 2;
+	let half = chunkSize / 2;
 
 	for(let y = 0; y < matrix.length; y += half) {
 		for(let x = (y + half) % chunkSize; x < matrix.length; x += chunkSize) {
-			const BOTTOM = matrix[y + half] ? matrix[y + half][x] : null;
-			const LEFT	 = matrix[y][x - half];
-			const TOP	 = matrix[y - half] ? matrix[y - half][x] : null;
-			const RIGHT	 = matrix[y][x + half];
+			let BOTTOM = matrix[y + half] ? matrix[y + half][x] : null;
+			let LEFT	 = matrix[y][x - half];
+			let TOP	 = matrix[y - half] ? matrix[y - half][x] : null;
+			let RIGHT	 = matrix[y][x + half];
 
-			const {count, sum} = [BOTTOM, LEFT, TOP, RIGHT].reduce(
+			let {count, sum} = [BOTTOM, LEFT, TOP, RIGHT].reduce(
 				(result, value) => {
 					if(isFinite(value) && value != null) {
 						result.sum += value;
@@ -51,8 +51,11 @@ function calculateDiamond(matrix, chunkSize, randomFactor) {
 	return matrix;
 }
 
-const generateWorld = (matrix, randomFactor, cornerValue) => {
-	var end = matrix.length - 1;
+const generateWorld = (size, randomFactor, cornerValue) => {
+	let matrix = new Array(size);
+	for(let i = 0; i < matrix.length; i++) matrix[i] = new Array(matrix.length).fill(0);
+
+	let end = matrix.length - 1;
 
 	matrix[0][0]     = cornerValue;
 	matrix[0][end]   = cornerValue;
