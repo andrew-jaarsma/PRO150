@@ -7,7 +7,7 @@ import Bullet from "./Bullet.js";
 //#endregion
 
 //#region Variables [ rgba(255, 100, 100, 0.1) ]
-var pageHue = 260;
+var pageHue = 60;
 
 var mousePos = {
 	x: 0,
@@ -216,5 +216,5 @@ function main() {
 	//#endregion
 }
 
-setInterval(main, 17);
+export default main;
 //#endregion

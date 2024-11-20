@@ -8,15 +8,14 @@
 
 		<link rel="stylesheet" href="CSS/style.css" type="text/css">
 
-		<script>
+		<script type="text/javascript">
+			const module = {}; // Used to access the main function from the module.
+
 			var username, password;
 
 			function readCredentials() {
 				username = document.getElementById("username").value;
-				document.getElementById("username").innerText = "";
-
                 password = document.getElementById("password").value;
-				document.getElementById("password").innerText = "";
 
 				getHighScoreLists(username + ":" + password);
 			}
@@ -56,9 +55,17 @@
 							var elementId = "rabbitScore" + (i - 9);
 							document.getElementById(elementId).innerText = highScoreList[i].rabbitScore;
 						}
+
+						//Also gets the game started.
+						setInterval(module.main, 17);
                     }
                 }
             }
+		</script>
+
+		<script type="module">
+			import main from "./Javascript/main.js"
+			module.main = main;
 		</script>
 	</head>
 	<body>
