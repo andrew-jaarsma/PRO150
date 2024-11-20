@@ -3,7 +3,7 @@
 }
 
 @font-face {
-    font-family: "Jersey 20"; src: url("../Fonts/Jersey20-Regular.ttf");
+    font-family: "Jersey20"; src: url("../Fonts/Jersey20-Regular.ttf");
 }
 
 .panel {
@@ -51,7 +51,7 @@ html {
 }
 
 button, input, td {
-    font-family: "Jersey 20", serif;
+    font-family: "Jersey20", serif;
     color: hsl(var(--hue), 100%, 80%);
 }
 

@@ -55,6 +55,36 @@ function getMousePos(canvas, evt) {
       y: evt.clientY - rect.top
     };
 }
+
+function drawHealthBar() {
+	// Background
+	ctx.fillStyle = "#300";
+	ctx.fillRect(0, 0, 512, 10);
+
+	ctx.fillStyle = "#500";
+	ctx.fillRect(0, 10, 512, 12);
+
+	ctx.fillStyle = "#700";
+	ctx.fillRect(0, 22, 512, 10);
+
+	// Foreground
+	ctx.fillStyle = "#F00";
+	ctx.fillRect(0, 0, player.health, 10);
+
+	ctx.fillStyle = "#D00";
+	ctx.fillRect(0, 10, player.health, 12);
+
+	ctx.fillStyle = "#B00";
+	ctx.fillRect(0, 22, player.health, 10);
+
+	// Border
+	ctx.fillStyle = "black";
+	ctx.fillRect(0, 0, 512, 2);
+	ctx.fillRect(0, 30, 512, 2);
+
+	ctx.fillRect(0, 0, 2, 32);
+	ctx.fillRect(510, 0, 2, 32);
+}
 //#endregion
 
 //#region Main
@@ -105,19 +135,19 @@ function main() {
 	//#endregion
 
 	//#region Player Updates
-	if(keys[37]) {
+	if(keys[65]) {
 		player.x += 5;
 		player.textureX = 80;
 	}
-	if(keys[38]) {
+	if(keys[87]) {
 		player.y += 5;
 		player.textureX = 64;
 	}
-	if(keys[39]) {
+	if(keys[68]) {
 		player.x -= 5;
 		player.textureX = 80;
 	}
-	if(keys[40]) {
+	if(keys[83]) {
 		player.y -= 5;
 		player.textureX = 48;
 	}
@@ -173,14 +203,18 @@ function main() {
 		bullets.shift();
 	}
 
-	ctx.fillStyle = "red";
-	ctx.fillRect(0, 0, player.health, 32);
+	drawHealthBar();
+
+	ctx.fillStyle = "black";
+	ctx.font = "50px Jersey20";
+	ctx.fontSize 
+	ctx.fillText("Score: " + player.score, 12, 82);
 
 	ctx.fillStyle = "white";
-	ctx.font = "50px Arial";
-	ctx.fillText(player.score, 10, 80);
+	ctx.font = "50px Jersey20";
+	ctx.fillText("Score: " + player.score, 10, 80);
 	//#endregion
 }
 
-setInterval(main, 10);
+setInterval(main, 17);
 //#endregion
