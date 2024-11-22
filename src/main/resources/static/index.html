@@ -21,6 +21,7 @@
 			}
 
             function getHighScoreLists(authorization) {
+				/*
                 var xmlHttp = new XMLHttpRequest();
                 xmlHttp.open("GET", "http://localhost:8080/user/highScoreList", true);
 				xmlHttp.setRequestHeader("Authorization", "Basic " + btoa(authorization));
@@ -60,11 +61,14 @@
 						setInterval(module.main, 17);
                     }
                 }
+				*/
+
+				setInterval(module.main, 17);
             }
 		</script>
 
 		<script type="module">
-			import main from "./Javascript/main.js"
+			import main from "./JavaScript/Main.js"
 			module.main = main;
 		</script>
 	</head>
@@ -93,24 +97,24 @@
 							<th>SCORE</th>
 						</tr>
 						<tr>
-							<td id="alienUsername1">UNKNOWN</td>
-							<td id="alienScore1">9999999</td>
+							<td id="alienUsername1">-</td>
+							<td id="alienScore1">0000000</td>
 						</tr>
 						<tr>
-							<td id="alienUsername2">UNKNOWN</td>
-							<td id="alienScore2">9999999</td>
+							<td id="alienUsername2">-</td>
+							<td id="alienScore2">0000000</td>
 						</tr>
 						<tr>
-							<td id="alienUsername3">UNKNOWN</td>
-							<td id="alienScore3">9999999</td>
+							<td id="alienUsername3">-</td>
+							<td id="alienScore3">0000000</td>
 						</tr>
 						<tr>
-							<td id="alienUsername4">UNKNOWN</td>
-							<td id="alienScore4">9999999</td>
+							<td id="alienUsername4">-</td>
+							<td id="alienScore4">0000000</td>
 						</tr>
 						<tr>
-							<td id="alienUsername5">UNKNOWN</td>
-							<td id="alienScore5">9999999</td>
+							<td id="alienUsername5">-</td>
+							<td id="alienScore5">0000000</td>
 						</tr>
 					</table>
 					<table>
@@ -122,24 +126,24 @@
 							<th>SCORE</th>
 						</tr>
 						<tr>
-							<td id="marineUsername1">UNKNOWN</td>
-							<td id="marineScore1">9999999</td>
+							<td id="marineUsername1">-</td>
+							<td id="marineScore1">0000000</td>
 						</tr>
 						<tr>
-							<td id="marineUsername2">UNKNOWN</td>
-							<td id="marineScore2">9999999</td>
+							<td id="marineUsername2">-</td>
+							<td id="marineScore2">0000000</td>
 						</tr>
 						<tr>
-							<td id="marineUsername3">UNKNOWN</td>
-							<td id="marineScore3">9999999</td>
+							<td id="marineUsername3">-</td>
+							<td id="marineScore3">0000000</td>
 						</tr>
 						<tr>
-							<td id="marineUsername4">UNKNOWN</td>
-							<td id="marineScore4">9999999</td>
+							<td id="marineUsername4">-</td>
+							<td id="marineScore4">0000000</td>
 						</tr>
 						<tr>
-							<td id="marineUsername5">UNKNOWN</td>
-							<td id="marineScore5">9999999</td>
+							<td id="marineUsername5">-</td>
+							<td id="marineScore5">0000000</td>
 						</tr>
 					</table>
 					<table>
@@ -151,24 +155,24 @@
 							<th>SCORE</th>
 						</tr>
 						<tr>
-							<td id="rabbitUsername1">UNKNOWN</td>
-							<td id="rabbitScore1">9999999</td>
+							<td id="rabbitUsername1">-</td>
+							<td id="rabbitScore1">0000000</td>
 						</tr>
 						<tr>
-							<td id="rabbitUsername2">UNKNOWN</td>
-							<td id="rabbitScore2">9999999</td>
+							<td id="rabbitUsername2">-</td>
+							<td id="rabbitScore2">0000000</td>
 						</tr>
 						<tr>
-							<td id="rabbitUsername3">UNKNOWN</td>
-							<td id="rabbitScore3">9999999</td>
+							<td id="rabbitUsername3">-</td>
+							<td id="rabbitScore3">0000000</td>
 						</tr>
 						<tr>
-							<td id="rabbitUsername4">UNKNOWN</td>
-							<td id="rabbitScore4">9999999</td>
+							<td id="rabbitUsername4">-</td>
+							<td id="rabbitScore4">0000000</td>
 						</tr>
 						<tr>
-							<td id="rabbitUsername5">UNKNOWN</td>
-							<td id="rabbitScore5">9999999</td>
+							<td id="rabbitUsername5">-</td>
+							<td id="rabbitScore5">0000000</td>
 						</tr>
 					</table>
 				</td>
@@ -176,6 +180,6 @@
 		</table>
 	</body>
 	<footer>
-		<script src="JavaScript/main.js" type="module"></script>
+		<script src="./JavaScript/Main.js" type="module"></script>
 	</footer>
 </html>

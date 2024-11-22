@@ -1,12 +1,12 @@
-//#region Import [ rgba(255, 255, 100, 0.1) ]
+//#region Imports [ #11112244 ]
 import randomInRange from "./RandomInRange.js";
-import generateWorld from "./terrainGeneration.js";
+import generateWorld from "./TerrainGeneration.js";
 import Player from "./Player.js";
 import Enemy from "./Enemy.js";
 import Bullet from "./Bullet.js";
 //#endregion
 
-//#region Variables [ rgba(255, 100, 100, 0.1) ]
+//#region Variables
 var pageHue = 60;
 
 var mousePos = {
@@ -19,7 +19,10 @@ spriteSheet.src = "../Image/spriteSheet.png";
 
 var terrain = generateWorld(257, 5, 1);
 
-var player = new Player(1, 0, 0, 48, 0, false, 512, 1, 120);
+var player = new Player(1, 0, 0);
+player.level = 0;
+player.exp = 0;
+
 var enemies = [];
 var spawnCooldown = 300;
 var currentSpawnCooldown = spawnCooldown;
@@ -29,10 +32,7 @@ var bullets = [];
 
 //#region Keyboard and Canvas Connection
 var canvas = document.getElementById("canvas"), ctx = canvas.getContext("2d");
-
-canvas.addEventListener('mousemove',
-	function(event) { mousePos = getMousePos(canvas, event); }, false
-);
+canvas.addEventListener('mousemove', function(event) { mousePos = getMousePos(canvas, event); }, false);
 
 var keys = [];
 document.body.addEventListener("keydown",
@@ -84,6 +84,53 @@ function drawHealthBar() {
 
 	ctx.fillRect(0, 0, 2, 32);
 	ctx.fillRect(510, 0, 2, 32);
+
+	ctx.fillStyle = "black";
+	ctx.font = "32px Jersey20";
+	ctx.fillText(player.health, 6, 27);
+
+	ctx.fillStyle = "white";
+	ctx.font = "32px Jersey20";
+	ctx.fillText(player.health, 4, 25);
+}
+
+function drawExpBar() {
+	// Background
+	ctx.fillStyle = "#003";
+	ctx.fillRect(0, 32, 512, 6);
+
+	ctx.fillStyle = "#005";
+	ctx.fillRect(0, 38, 512, 8);
+
+	ctx.fillStyle = "#007";
+	ctx.fillRect(0, 46, 512, 6);
+
+	// Foreground
+	ctx.fillStyle = "#00F";
+	ctx.fillRect(0, 32, player.exp, 8);
+
+	ctx.fillStyle = "#00D";
+	ctx.fillRect(0, 38, player.exp, 8);
+
+	ctx.fillStyle = "#00B";
+	ctx.fillRect(0, 46, player.exp, 6);
+
+	// Border
+	ctx.fillStyle = "black";
+	ctx.fillRect(0, 32, 512, 2);
+	ctx.fillRect(0, 52, 512, 2);
+
+	ctx.fillRect(0, 32, 2, 20);
+	ctx.fillRect(510, 32, 2, 20);
+
+	// EXP
+	ctx.fillStyle = "black";
+	ctx.font = "20px Jersey20";
+	ctx.fillText(player.exp, 6, 50);
+
+	ctx.fillStyle = "white";
+	ctx.font = "20px Jersey20";
+	ctx.fillText(player.exp, 4, 48);
 }
 //#endregion
 
@@ -91,10 +138,12 @@ function drawHealthBar() {
 function main() {
 	//#region Enemy Spawn Manager
 	if(currentSpawnCooldown <= 0) {
-		if(enemies.length < 100) {
-			enemies.push(new Enemy(randomInRange(1, 3), 600 * Math.sin(randomInRange(1, 360)), 600 * Math.cos(randomInRange(1, 360)), 0, 0, false));
+		if(enemies.length < 2) {
+			enemies.push(new Enemy(randomInRange(1, 3), 600 * Math.sin(randomInRange(1, 360)), 600 * Math.cos(randomInRange(1, 360))));
+			console.log(enemies[enemies.length - 1]);
 		}
 
+		if(spawnCooldown >= 120) spawnCooldown -= 30;
 		currentSpawnCooldown = spawnCooldown;
 	}
 	currentSpawnCooldown--;
@@ -107,7 +156,11 @@ function main() {
 
 		let dist = Math.sqrt(Math.pow(xDist, 2) + Math.pow(yDist, 2));
 
-		bullets.push(new Bullet(0, -player.x + 256, -player.y + 256, 10 * (-xDist / dist), 10 * (-yDist / dist)));
+		bullets.push(new Bullet(1, -player.x + 256, -player.y + 256, 10 * (-xDist / dist), 10 * (-yDist / dist)));
+
+		if(bullets.length > 100) {
+			bullets.shift();
+		}
 
 		player.currentCooldown = player.cooldown;
 	}
@@ -127,7 +180,7 @@ function main() {
 			let yPos = y * block + player.y;
 
 			// Reduces draw calls by only rendering tiles near the player.
-			if(xPos > -32 && xPos < 1024 && yPos > -32 && yPos < 1024) {
+			if(xPos > -32 && xPos < 1024 && yPos > 0 && yPos < 1024) {
 				ctx.drawImage(spriteSheet, terrain[y][x] * 16, 0, 16, 16, xPos, yPos, block, block);
 			}
 		}
@@ -135,84 +188,69 @@ function main() {
 	//#endregion
 
 	//#region Player Updates
-	if(keys[65]) {
-		player.x += 5;
-		player.textureX = 80;
-	}
-	if(keys[87]) {
-		player.y += 5;
-		player.textureX = 64;
-	}
-	if(keys[68]) {
-		player.x -= 5;
-		player.textureX = 80;
-	}
-	if(keys[83]) {
-		player.y -= 5;
-		player.textureX = 48;
-	}
-
-	ctx.drawImage(spriteSheet, player.textureX, player.textureY, 16, 16, 256, 256, block, block);
+	player.update(keys, ctx, spriteSheet, block);
 	//#endregion
 
 	//#region Enemy Updates & Site Reactions
+
+	// Site returns to default hue right before the check to ensure the site doesn't "flicker".
 	document.documentElement.style.setProperty("--hue", pageHue);
 
 	enemies.forEach(enemy => {
 		enemy.momentumUpdate(player.x, player.y, 10);
 		enemies.forEach(compEnemy => { enemy.allyCollide(compEnemy); });
 
-		enemy.textureUpdate(ctx, spriteSheet, player, block);
+		// Enemy will only be rendered and checked for attacks if it is on screen.
+		if(Math.abs(player.x - enemy.x) < 512 && Math.abs(player.y - enemy.y) < 512) {
+			enemy.textureUpdate(ctx, spriteSheet, player, block);
 
-		if(Math.abs(player.x - enemy.x) < 16 && Math.abs(player.y - enemy.y) < 16) {
-			document.documentElement.style.setProperty("--hue", 0);
-			player.health--;
+			if(Math.abs(player.x - enemy.x) < 16 && Math.abs(player.y - enemy.y) < 16) {
+				// Site turns red when player is hurt.
+				document.documentElement.style.setProperty("--hue", 0);
+				player.health--;
+			}
 		}
 	});
 	//#endregion
 
 	//#region Bullet Updates
 	bullets.forEach(bullet => {
-		bullet.x += bullet.movX;
-		bullet.y += bullet.movY;
-		ctx.drawImage(spriteSheet, 0, 48, 16, 16, player.x + bullet.x, player.y + bullet.y, block, block);
+		if(bullet.type != 0) {
+			bullet.momentumUpdate();
+			var indexHit = bullet.enemyCollide(player, enemies);
 
-		var indexHit = 0;
-		var isDead = false;
+			if(enemies[indexHit] != null) {
+				enemies[indexHit].health--;
+				if(enemies[indexHit].health <= 0) {
+					enemies.splice(indexHit, 1);
 
-		for(let i = 0; i < enemies.length; i++) {
-			if(Math.abs((player.x + bullet.x) - (player.x - enemies[i].x + 256)) < 16 && Math.abs((player.y + bullet.y) - (player.y - enemies[i].y + 256)) < 16) {
-
-				enemies[i].health--;
-				if(enemies[i].health <= 0) isDead = true;
-				break;
-            }
-
-			indexHit++;
-		}
-
-		if(isDead) {
-			player.score += 10;
-			enemies.splice(indexHit, 1);
+					player.score += 10;
+					player.exp += spawnCooldown;
+					console.log(player.exp);
+					if(player.exp >= 512) {
+						player.level++;
+						player.exp -= 512;
+					}
+					
+				}
+			}
+			
+			ctx.drawImage(spriteSheet, 0, 48, 16, 16, player.x + bullet.x, player.y + bullet.y, block, block);
 		}
 	});
 	//#endregion
 
 	//#region Misc
-	if(bullets.length > 100) {
-		bullets.shift();
-	}
-
 	drawHealthBar();
+	drawExpBar();
 
 	ctx.fillStyle = "black";
-	ctx.font = "50px Jersey20";
-	ctx.fontSize 
-	ctx.fillText("Score: " + player.score, 12, 82);
+	ctx.font = "32px Jersey20";
+	ctx.fillText("Score: " + player.score + " Level: " + player.level, 12, 82);
 
 	ctx.fillStyle = "white";
-	ctx.font = "50px Jersey20";
-	ctx.fillText("Score: " + player.score, 10, 80);
+	ctx.font = "32px Jersey20";
+	ctx.fillText("Score: " + player.score + " Level: " + player.level, 10, 80);
 	//#endregion
 }
 
