@@ -1,4 +1,4 @@
-//#region Imports [ #11112244 ]
+//#region [Imports]
 import randomInRange from "./RandomInRange.js";
 import generateWorld from "./TerrainGeneration.js";
 import Player from "./Player.js";
@@ -6,7 +6,7 @@ import Enemy from "./Enemy.js";
 import Bullet from "./Bullet.js";
 //#endregion
 
-//#region Variables
+//#region [Global Variables]
 var pageHue = 60;
 
 var mousePos = {
@@ -24,7 +24,7 @@ player.level = 0;
 player.exp = 0;
 
 var enemies = [];
-var spawnCooldown = 300;
+var spawnCooldown = 60;
 var currentSpawnCooldown = spawnCooldown;
 
 var bullets = [];
@@ -47,7 +47,7 @@ document.body.addEventListener("keyup",
 );
 //#endregion
 
-//#region Functions
+//#region [Functions]
 function getMousePos(canvas, evt) {
     var rect = canvas.getBoundingClientRect();
     return {
@@ -138,8 +138,26 @@ function drawExpBar() {
 function main() {
 	//#region Enemy Spawn Manager
 	if(currentSpawnCooldown <= 0) {
-		if(enemies.length < 2) {
-			enemies.push(new Enemy(randomInRange(1, 3), 600 * Math.sin(randomInRange(1, 360)), 600 * Math.cos(randomInRange(1, 360))));
+		var num = 0;
+
+		enemies.forEach(enemy => {
+			if(enemy.type == 3) {
+				if(Math.abs(player.x - enemy.x) < 512 && Math.abs(player.y - enemy.y) < 512) {
+					var x = -enemy.x + 248;
+					var y = -enemy.y + 248;
+					bullets.push(new Bullet(2, x, y,  1,  1));
+					bullets.push(new Bullet(2, x, y, -1,  1));
+					bullets.push(new Bullet(2, x, y,  1, -1));
+					bullets.push(new Bullet(2, x, y, -1, -1));
+				}
+				num++;
+			}
+		});
+		
+		if(enemies.length < 10) {
+			var max = 3;
+			if(num > 1) max = 2;
+			enemies.push(new Enemy(randomInRange(1, max), 600 * Math.sin(randomInRange(1, 360)), 600 * Math.cos(randomInRange(1, 360))));
 			console.log(enemies[enemies.length - 1]);
 		}
 
@@ -158,7 +176,7 @@ function main() {
 
 		bullets.push(new Bullet(1, -player.x + 256, -player.y + 256, 10 * (-xDist / dist), 10 * (-yDist / dist)));
 
-		if(bullets.length > 100) {
+		if(bullets.length > 200) {
 			bullets.shift();
 		}
 
@@ -193,12 +211,15 @@ function main() {
 
 	//#region Enemy Updates & Site Reactions
 
-	// Site returns to default hue right before the check to ensure the site doesn't "flicker".
+	// Site returns to default hue right before the check to ensure the site doesn't flicker.
 	document.documentElement.style.setProperty("--hue", pageHue);
 
 	enemies.forEach(enemy => {
-		enemy.momentumUpdate(player.x, player.y, 10);
 		enemies.forEach(compEnemy => { enemy.allyCollide(compEnemy); });
+	});
+
+	enemies.forEach(enemy => {
+		enemy.momentumUpdate(player.x, player.y);
 
 		// Enemy will only be rendered and checked for attacks if it is on screen.
 		if(Math.abs(player.x - enemy.x) < 512 && Math.abs(player.y - enemy.y) < 512) {
@@ -217,6 +238,7 @@ function main() {
 	bullets.forEach(bullet => {
 		if(bullet.type != 0) {
 			bullet.momentumUpdate();
+			bullet.playerCollide(player);
 			var indexHit = bullet.enemyCollide(player, enemies);
 
 			if(enemies[indexHit] != null) {
@@ -235,7 +257,8 @@ function main() {
 				}
 			}
 			
-			ctx.drawImage(spriteSheet, 0, 48, 16, 16, player.x + bullet.x, player.y + bullet.y, block, block);
+			if(bullet.type == 1) ctx.drawImage(spriteSheet, 0, 48, 16, 16, player.x + bullet.x, player.y + bullet.y, block, block);
+			if(bullet.type == 2) ctx.drawImage(spriteSheet, 16, 48, 16, 16, player.x + bullet.x, player.y + bullet.y, block, block);
 		}
 	});
 	//#endregion

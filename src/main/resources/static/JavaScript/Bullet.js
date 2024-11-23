@@ -1,5 +1,5 @@
 class Bullet {
-    //#region Constructor [ #AA880022 ]
+    //#region [Constructors]
     constructor(type, x, y, movX, movY) {
         this.type = type; // Defines the bullet type (0 : Dead, 1 : Player, 2 : Enemy).
 
@@ -11,36 +11,37 @@ class Bullet {
     }
     //#endregion
 
-    //#region Methods [ #00AA5522 ]
-    //#region Momentum Update [ #00AA5533 ]
+    //#region [Methods]
     momentumUpdate() {
         // Relatively simple stuff.
         this.x += this.movX;
-		this.y += this.movY;
+        this.y += this.movY;
     }
-    //#endregion
 
-    //#region Enemy Collision Check [ #00AA5533 ]
     enemyCollide(player, enemies) {
         var indexHit = 0; // Keeps track of the current enemy index.
 
-		for(let i = 0; i < enemies.length; i++) {
+        for(let i = 0; i < enemies.length; i++) {
             // Checks to see if the bullet is from a player and close enough to hit the enemy.
-			if(Math.abs((player.x + this.x) - (player.x - enemies[i].x + 256)) < 16 &&
+            if(Math.abs((player.x + this.x) - (player.x - enemies[i].x + 256)) < 16 &&
                Math.abs((player.y + this.y) - (player.y - enemies[i].y + 256)) < 16 &&
                this.type == 1) {
                 this.type = 0;
-				break; // Current index value will be the enemy hit.
+                break; // Current index value will be the enemy hit.
             }
 
-			indexHit++;
-		}
+            indexHit++;
+        }
 
         return indexHit;
     }
-    //#endregion
 
-    //TODO:Add logic for enemy projectiles.
+    playerCollide(player) {
+        // Bullet collisions for the player are rather wonky. They check based on the player's canvas position.
+        if(Math.abs(256 - (player.x + this.x)) < 16 && Math.abs(256 - (player.y + this.y)) < 16 && this.type == 2) {
+            player.health--;
+        }
+    }
     //#endregion
 }
 

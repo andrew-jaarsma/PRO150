@@ -1,5 +1,5 @@
 class Player {
-    //#region Constructor [ #AA880022 ]
+    //#region [Constructors]
     constructor(type, x, y) {
         this.type = type; // Which character the user is playing as (1 : Alien, 2 : Marine, 3 : Rabbit).
         this.score = 0;   // Player score always starts at 0. Calculated on server to prevent cheating.
@@ -13,7 +13,7 @@ class Player {
         this.health = 512;    // Player will always have 512 health. Characters have different damage multipliers.
         this.attack = type;   // Player attack. Changes based on character and upgrades.
 
-        //#region Attack Cooldown [ #AA880033 ]
+        //#region Attack Cooldown [ rgba(20, 40, 20, 0.3) ]
         var cooldown;
         switch(this.type) {
             case 1:
@@ -31,7 +31,7 @@ class Player {
         this.currentCooldown = cooldown; // Current Cooldown makes resetting the cooldown easier.
         //#endregion
 
-        //#region Player Sprite Coordinates [ #AA880033 ]
+        //#region Player Sprite Coordinates [ rgba(20, 40, 20, 0.3) ]
         // Different character sprites are stored on different Y coordinates.
         // Since there are multiple sprites along the X axis for each character, a list of their positions is created.
         switch(this.type) {
@@ -56,10 +56,9 @@ class Player {
     }
     //#endregion
 
-    //#region Methods [ #00AA5522 ]
-    //#region Methods [ #00AA5533 ]
+    //#region [Methods]
     update(keys, ctx, spriteSheet, block) {
-        //#region Directional Inputs [ #00AA5544 ]
+        //#region Directional Inputs [ rgba(40, 20, 20, 0.3) ]
         // These inputs only effect position and sprite values.
         // First it modifies the position, then sets the new sprite index, and finally updates the flip value.
         if(keys[65]) {
@@ -84,10 +83,10 @@ class Player {
         }
         //#endregion
 
-        //#region Sprite Updates [ #00AA5544 ]
+        //#region Sprite Updates [ rgba(40, 20, 20, 0.3) ]
         if(this.flip) {
             ctx.translate(256 + 16, 256); // Changes the player position slightly to prepare for the flip.
-			ctx.scale(-1,1); // Flips the sprite. Should be centered in the screen.
+            ctx.scale(-1,1); // Flips the sprite. Should be centered in the screen.
 
             // Since the sprite has already been moved, the xy coordinates are 0.
             ctx.drawImage(spriteSheet, this.spriteX[this.spriteIndex], this.spriteY, 16, 16, 0, 0, block, block);
@@ -96,7 +95,6 @@ class Player {
         else ctx.drawImage(spriteSheet, this.spriteX[this.spriteIndex], this.spriteY, 16, 16, 256, 256, block, block);
         //#endregion
     }
-    //#endregion
     //#endregion
 }
 
