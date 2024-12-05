@@ -52,12 +52,16 @@ class Player {
         this.spriteIndex = 0; // Keeps track of the current sprite being used.
 
         this.flip = false; // Character sprites only face one direction. This keeps track of if the image needs to be flipped.
+        this.animation = 0;
+        this.animationCooldown = 10;
         //#endregion
     }
     //#endregion
 
     //#region [Methods]
     update(keys, ctx, spriteSheet, block) {
+        this.animationCooldown--;
+
         //#region Directional Inputs [ rgba(40, 20, 20, 0.3) ]
         // These inputs only effect position and sprite values.
         // First it modifies the position, then sets the new sprite index, and finally updates the flip value.
@@ -65,21 +69,49 @@ class Player {
             this.x += 5;
             this.spriteIndex = 2;
             this.flip = false;
+
+            if(this.animationCooldown <= 0) {
+                this.animationCooldown = 10;
+
+                if(this.animation == 0) this.animation = 16;
+				else this.animation = 0;
+            }
         }
         if(keys[87]) {
             this.y += 5;
             this.spriteIndex = 1;
             this.flip = false;
+
+            if(this.animationCooldown <= 0) {
+                this.animationCooldown = 10;
+
+                if(this.animation == 0) this.animation = 16;
+				else this.animation = 0;
+            }
         }
         if(keys[68]) {
             this.x -= 5;
             this.spriteIndex = 2;
             this.flip = true;
+
+            if(this.animationCooldown <= 0) {
+                this.animationCooldown = 10;
+
+                if(this.animation == 0) this.animation = 16;
+				else this.animation = 0;
+            }
         }
         if(keys[83]) {
             this.y -= 5;
             this.spriteIndex = 0;
             this.flip = false;
+
+            if(this.animationCooldown <= 0) {
+                this.animationCooldown = 10;
+
+                if(this.animation == 0) this.animation = 16;
+				else this.animation = 0;
+            }
         }
         //#endregion
 
@@ -89,10 +121,10 @@ class Player {
             ctx.scale(-1,1); // Flips the sprite. Should be centered in the screen.
 
             // Since the sprite has already been moved, the xy coordinates are 0.
-            ctx.drawImage(spriteSheet, this.spriteX[this.spriteIndex], this.spriteY, 16, 16, 0, 0, block, block);
+            ctx.drawImage(spriteSheet, this.spriteX[this.spriteIndex] + this.animation, this.spriteY, 16, 16, 0, 0, block, block);
             ctx.setTransform(1,0,0,1,0,0); // Resets the transform to keep the operation contained.
         }
-        else ctx.drawImage(spriteSheet, this.spriteX[this.spriteIndex], this.spriteY, 16, 16, 256, 256, block, block);
+        else ctx.drawImage(spriteSheet, this.spriteX[this.spriteIndex] + this.animation, this.spriteY, 16, 16, 256, 256, block, block);
         //#endregion
     }
     //#endregion

@@ -32,7 +32,7 @@ class Enemy {
         }
         //#endregion
 
-        this.spriteX = 0; // All enemy sprites are along the same Y coordinates. Only X coordinates have to be considered.
+        this.spriteX = 0;  // All enemy sprites are along the same Y coordinates. Only X coordinates have to be considered.
         this.flip = false; // Enemy sprites only face one direction. This keeps track of if the image needs to be flipped.
     }
     //#endregion

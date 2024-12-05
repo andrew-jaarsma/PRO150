@@ -11,13 +11,8 @@
 		<script type="text/javascript">
 			const module = {}; // Used to access the main function from the module.
 
-			var username, password;
-
 			function readCredentials() {
-				username = document.getElementById("username").value;
-                password = document.getElementById("password").value;
-
-				getHighScoreLists(username + ":" + password);
+				getHighScoreLists(document.getElementById("username").value + ":" + document.getElementById("password").value);
 			}
 
             function getHighScoreLists(authorization) {
@@ -29,8 +24,6 @@
                 xmlHttp.onreadystatechange = function () {
                     if (this.readyState === XMLHttpRequest.DONE && this.status === 200) {
                         var highScoreList = JSON.parse(this.responseText);
-
-						console.log(highScoreList);
 
 						for(let i = 0; i < 5; i++) {
 							var elementId = "alienUsername" + (i + 1);
@@ -56,16 +49,15 @@
 							document.getElementById(elementId).innerText = highScoreList[i].rabbitScore;
 						}
 
-						//Also gets the game started.
-						setInterval(module.main, 17);
+						module.newInstance(authorization);
                     }
                 }
             }
 		</script>
 
 		<script type="module">
-			import main from "./JavaScript/Main.js"
-			module.main = main;
+			import newInstance from "./JavaScript/Main.js"
+			module.newInstance = newInstance;
 		</script>
 	</head>
 	<body>

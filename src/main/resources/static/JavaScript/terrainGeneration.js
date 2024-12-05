@@ -6,7 +6,7 @@ import randomInRange from "./RandomInRange.js";
 function calculateSquare(matrix, chunkSize, randomFactor) {
     // Iterates through all the chunks in the matrix.
     for(let i = 0; i < matrix.length - 1; i += chunkSize) {
-    for(let j = 0; j < matrix.length - 1; j += chunkSize) {
+        for(let j = 0; j < matrix.length - 1; j += chunkSize) {
             // Calculates the corners of the chunk. The bottom ones may be null so it has to account for that.
             let BOTTOM_RIGHT = matrix[j + chunkSize] ? matrix[j + chunkSize][i + chunkSize] : null;
             let BOTTOM_LEFT  = matrix[j + chunkSize] ? matrix[j + chunkSize][i] : null;

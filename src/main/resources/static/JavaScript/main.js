@@ -7,6 +7,9 @@ import Bullet from "./Bullet.js";
 //#endregion
 
 //#region [Global Variables]
+var username, password, key;
+var checkCredentials = true;
+
 var pageHue = 60;
 
 var mousePos = {
@@ -26,11 +29,8 @@ var terrain;
 var player;
 var enemies;
 
+var spawnCooldown = 0;
 var enemyAttackCooldown = 180;
-var expPerKill = 512;
-
-var spawnCooldown;
-var currentSpawnCooldown;
 
 var playerBullets;
 var enemyBullets;
@@ -50,13 +50,10 @@ canvas.addEventListener('click', function() {
 				break;
 			case 1:
 				terrain = generateWorld(257, 5, 1);
-				if(mousePos.x >= 38 && mousePos.x <= 183) player = new Player(1, 0, 0);
-				if(mousePos.x >= 184 && mousePos.x <= 328) player = new Player(2, 0, 0);
-				if(mousePos.x >= 329 && mousePos.x <= 474) player = new Player(3, 0, 0);
+				if(mousePos.x >= 38 && mousePos.x <= 183) player = new Player(1, -4096, -4096);
+				if(mousePos.x >= 184 && mousePos.x <= 328) player = new Player(2, -4096, -4096);
+				if(mousePos.x >= 329 && mousePos.x <= 474) player = new Player(3, -4096, -4096);
 				enemies = [];
-
-				spawnCooldown = 60;
-				currentSpawnCooldown = spawnCooldown;
 
 				playerBullets = [];
 				enemyBullets = [];
@@ -64,7 +61,7 @@ canvas.addEventListener('click', function() {
 				gameState = 2;
 				break;
 			case 4:
-				gameState = 0;
+				location.reload();
 				break;
 			default:
 				break;
@@ -202,7 +199,7 @@ function drawSelection() {
 	ctx.fillText("RABBIT", 362, 236);
 	ctx.fillText("SPEED: 1.5", 341, 266);
 	ctx.fillText("DAMAGE: 2.0", 330, 296);
-	ctx.fillText("SCORE: x1.5", 334, 326);
+	ctx.fillText("SCORE: x2.0", 334, 326);
 
 	ctx.font = "20px Jersey20";
 	ctx.fillText("Uses a low range", 331, 356);
@@ -318,10 +315,95 @@ function drawGameOver() {
 	ctx.font = "20px Jersey20";
 	ctx.fillText("--PRESS ENTER TO THE MENU--", 140, 300);
 }
+
+function newInstance(authorization) {
+	var user = {
+		"id": 0,
+		"username": document.getElementById("username").value,
+		"password": document.getElementById("password").value,
+		"alien_score": 0,
+		"marine_score": 0,
+		"rabbit_score": 0
+	}
+	var xmlHttp = new XMLHttpRequest();
+	xmlHttp.open("POST", "http://localhost:8080/game/createInstance", true);
+	xmlHttp.setRequestHeader("Authorization", "Basic " + btoa(authorization));
+	xmlHttp.setRequestHeader("Content-Type", "application/json");
+	xmlHttp.send(JSON.stringify(user));
+	xmlHttp.onreadystatechange = function () {
+		if (this.readyState === XMLHttpRequest.DONE && this.status === 200) {
+			//Also gets the game started.
+			key = this.responseText;
+			setInterval(main, 17);
+		}
+	}
+}
+
+function canSpawn() {
+	var response;
+
+	var xmlHttp = new XMLHttpRequest();
+	xmlHttp.open("GET", "http://localhost:8080/game/newEnemy/" + key, true);
+	xmlHttp.setRequestHeader("Authorization", "Basic " + btoa(username + ":" + password));
+	xmlHttp.setRequestHeader("Content-Type", "application/json");
+	xmlHttp.send();
+	xmlHttp.onreadystatechange = function () {
+		if (this.readyState === XMLHttpRequest.DONE && this.status === 200) {
+			response = this.responseText;
+			console.log(response);
+			
+			if(this.responseText == "true") {
+				console.log("Spawned");
+				var num = 0;
+				enemies.forEach(enemy => { if(enemy.type == 3) num++; });
+				
+				if(enemies.length < 10) {
+					var max = (num > 1) ? 2 : 3;
+					//Enemies spawn distantly in a circle around the player's current position, making their appearance seem more natural.
+					enemies.push(new Enemy(randomInRange(1, max), player.x + 600 * Math.sin(randomInRange(1, 360)), player.y + 600 * Math.cos(randomInRange(1, 360))));
+				}
+			}
+		}
+	}
+}
+
+function killedEnemy(enemyType) {
+	var xmlHttp = new XMLHttpRequest();
+	xmlHttp.open("GET", "http://localhost:8080/game/killedEnemy/" + key + "/" + enemyType + "/" + player.type, true);
+	xmlHttp.setRequestHeader("Authorization", "Basic " + btoa(username + ":" + password));
+	xmlHttp.setRequestHeader("Content-Type", "application/json");
+	xmlHttp.send();
+	xmlHttp.onreadystatechange = function () {
+		if (this.readyState === XMLHttpRequest.DONE && this.status === 200) {
+			var updatedInfo = JSON.parse(this.responseText);
+
+			player.score = updatedInfo[0];
+			player.exp = updatedInfo[1];
+			player.level = updatedInfo[2];
+		}
+	}
+}
+
+function gameOver() {
+	var xmlHttp = new XMLHttpRequest();
+	xmlHttp.open("GET", "http://localhost:8080/game/gameOver/" + key + "/" + player.type, true);
+	xmlHttp.setRequestHeader("Authorization", "Basic " + btoa(username + ":" + password));
+	xmlHttp.setRequestHeader("Content-Type", "application/json");
+	xmlHttp.send();
+	xmlHttp.onreadystatechange = function () {
+		if (this.readyState === XMLHttpRequest.DONE && this.status === 200) gameState = 4;
+	}
+}
 //#endregion
 
 //#region Main
 function main() {
+	if(checkCredentials) {
+		username = document.getElementById("username").value;
+		password = document.getElementById("password").value;
+		checkCredentials = false;
+	}
+
 	switch(gameState) {
 		case 0: // Main menu
 			canClick = true;
@@ -356,13 +438,6 @@ function main() {
 			//#endregion
 
 			//#region Player Manager
-			if(player.health <= 0) gameState = 4;
-			if(!keys[80]) enterDown = false;
-			if(keys[80] && !enterDown) {
-				enterDown = true;
-				gameState = 3;
-			}
-
 			player.update(keys, ctx, spriteSheet, block);
 
 			player.currentCooldown--;
@@ -404,34 +479,16 @@ function main() {
 			// Checks to see if any enemies are dead.
 			for(let i = 0; i < enemies.length; i++) {
 				if(enemies[i].health <= 0) {
+					killedEnemy(enemies[i].type);
 					enemies.splice(i, 1);
-	
-					player.score += 10;
-					player.exp += expPerKill;
-
-					if(player.exp >= 512) {
-						player.exp -= 512;
-						player.level++;
-						if(expPerKill > 8) expPerKill /= 2;
-					}
 				}
 			}
 
-			currentSpawnCooldown--;
+			spawnCooldown++;
 
-			if(currentSpawnCooldown <= 0) {
-				var num = 0;
-
-				enemies.forEach(enemy => { if(enemy.type == 3) num++; });
-				
-				if(enemies.length < 10) {
-					var max = (num > 1) ? 2 : 3;
-					//Enemies spawn distantly in a circle around the player's current position, making their appearance seem more natural.
-					enemies.push(new Enemy(randomInRange(1, max), 600 * Math.sin(randomInRange(1, 360)), 600 * Math.cos(randomInRange(1, 360))));
-				}
-
-				if(spawnCooldown >= 120) spawnCooldown -= 30;
-				currentSpawnCooldown = spawnCooldown;
+			if(spawnCooldown >= 10) {
+				canSpawn();
+				spawnCooldown = 0;
 			}
 
 			// Check for collisions between different enemies before anything else to avoid lopsided calculations.
@@ -480,6 +537,13 @@ function main() {
 			});
 			//#endregion
 
+			if(player.health <= 0) gameOver();
+			if(!keys[80]) enterDown = false;
+			if(keys[80] && !enterDown) {
+				enterDown = true;
+				gameState = 3;
+			}
+
 			drawHealthBar();
 			drawExpBar();
 			drawScoreLevel();
@@ -497,11 +561,11 @@ function main() {
 			if(!keys[13]) enterDown = false;
 			if(keys[13] && !enterDown) {
 				enterDown = true;
-				gameState = 0;
+				location.reload();
 			}
 			break;
 	}
 }
 
-export default main;
+export default newInstance;
 //#endregion
