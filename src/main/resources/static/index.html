@@ -1,173 +1,180 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
-	<head>
-		<meta charset="utf-8" content="text/html">
-		<meta name="viewport" content="width = device-width, initial-scale = 1">
+    <head>
+        <meta charset="utf-8" content="text/html">
+        <meta name="viewport" content="width = device-width, initial-scale = 1">
 
-		<title>Planet Clearers</title>
+        <title>Planet Clearers</title>
 
-		<link rel="stylesheet" href="CSS/style.css" type="text/css">
+        <link rel="stylesheet" href="CSS/style.css" type="text/css">
 
-		<script type="text/javascript">
-			const module = {}; // Used to access the main function from the module.
+        <script type="text/javascript">
+            const module = {}; // Used to access Main.js.
 
-			function readCredentials() {
-				getHighScoreLists(document.getElementById("username").value + ":" + document.getElementById("password").value);
-			}
-
-            function getHighScoreLists(authorization) {
+            function getHighScoreLists() {
                 var xmlHttp = new XMLHttpRequest();
+                var authorization = document.getElementById("username").value + ":" + document.getElementById("password").value;
+
                 xmlHttp.open("GET", "http://localhost:8080/user/highScoreList", true);
-				xmlHttp.setRequestHeader("Authorization", "Basic " + btoa(authorization));
+                xmlHttp.setRequestHeader("Authorization", "Basic " + btoa(authorization));
                 xmlHttp.setRequestHeader("Content-Type", "application/json");
                 xmlHttp.send();
                 xmlHttp.onreadystatechange = function () {
                     if (this.readyState === XMLHttpRequest.DONE && this.status === 200) {
                         var highScoreList = JSON.parse(this.responseText);
 
-						for(let i = 0; i < 5; i++) {
-							var elementId = "alienUsername" + (i + 1);
-							document.getElementById(elementId).innerText = highScoreList[i].username;
+                        for(let i = 0; i < 5; i++) {
+                            let elementId = "alienUsername" + (i + 1);
+                            document.getElementById(elementId).innerText = highScoreList[i].username;
+                            elementId = "alienScore" + (i + 1);
+                            document.getElementById(elementId).innerText = highScoreList[i].alienScore;
 
-							var elementId = "alienScore" + (i + 1);
-							document.getElementById(elementId).innerText = highScoreList[i].alienScore;
-						}
+                            elementId = "marineUsername" + (i + 1);
+                            document.getElementById(elementId).innerText = highScoreList[i + 5].username;
+                            elementId = "marineScore" + (i + 1);
+                            document.getElementById(elementId).innerText = highScoreList[i + 5].marineScore;
 
-						for(let i = 5; i < 10; i++) {
-							var elementId = "marineUsername" + (i - 4);
-							document.getElementById(elementId).innerText = highScoreList[i].username;
+                            elementId = "rabbitUsername" + (i + 1);
+                            document.getElementById(elementId).innerText = highScoreList[i + 10].username;
+                            elementId = "rabbitScore" + (i + 1);
+                            document.getElementById(elementId).innerText = highScoreList[i + 10].rabbitScore;
+                        }
 
-							var elementId = "marineScore" + (i - 4);
-							document.getElementById(elementId).innerText = highScoreList[i].marineScore;
-						}
-
-						for(let i = 10; i < 15; i++) {
-							var elementId = "rabbitUsername" + (i - 9);
-							document.getElementById(elementId).innerText = highScoreList[i].username;
-
-							var elementId = "rabbitScore" + (i - 9);
-							document.getElementById(elementId).innerText = highScoreList[i].rabbitScore;
-						}
-
-						module.newInstance(authorization);
+                        module.newInstance(authorization);
                     }
                 }
             }
-		</script>
 
-		<script type="module">
-			import newInstance from "./JavaScript/Main.js"
-			module.newInstance = newInstance;
-		</script>
-	</head>
-	<body>
-		<table id="mainTable">
-			<tr>
-				<td colspan="2">
-					<table id="login" class="panel">
-						<td><input type="text", style="width: 280px" id="username" placeholder="USERNAME"/></td>
-						<td><input type="text", style="width: 280px" id="password" placeholder="PASSWORD"/></td>
-						<td><button onclick="readCredentials()">LOGIN</button></td>
-					</table>
-				</td>
-			</tr>
-			<tr>
-				<td id="game" class="panel">
-					<canvas id="canvas" width="512px" height="512px"></canvas>
-				</td>
-				<td id="stats" class="panel">
-					<table>
-						<tr>
-							<td colspan="2" align="center">Alien Leaderboard</td>
-						</tr>
-						<tr>
-							<th>USERNAME</th>
-							<th>SCORE</th>
-						</tr>
-						<tr>
-							<td id="alienUsername1">-</td>
-							<td id="alienScore1">0000000</td>
-						</tr>
-						<tr>
-							<td id="alienUsername2">-</td>
-							<td id="alienScore2">0000000</td>
-						</tr>
-						<tr>
-							<td id="alienUsername3">-</td>
-							<td id="alienScore3">0000000</td>
-						</tr>
-						<tr>
-							<td id="alienUsername4">-</td>
-							<td id="alienScore4">0000000</td>
-						</tr>
-						<tr>
-							<td id="alienUsername5">-</td>
-							<td id="alienScore5">0000000</td>
-						</tr>
-					</table>
-					<table>
-						<tr>
-							<td colspan="2" align="center">Marine Leaderboard</td>
-						</tr>
-						<tr>
-							<th>USERNAME</th>
-							<th>SCORE</th>
-						</tr>
-						<tr>
-							<td id="marineUsername1">-</td>
-							<td id="marineScore1">0000000</td>
-						</tr>
-						<tr>
-							<td id="marineUsername2">-</td>
-							<td id="marineScore2">0000000</td>
-						</tr>
-						<tr>
-							<td id="marineUsername3">-</td>
-							<td id="marineScore3">0000000</td>
-						</tr>
-						<tr>
-							<td id="marineUsername4">-</td>
-							<td id="marineScore4">0000000</td>
-						</tr>
-						<tr>
-							<td id="marineUsername5">-</td>
-							<td id="marineScore5">0000000</td>
-						</tr>
-					</table>
-					<table>
-						<tr>
-							<td colspan="2" align="center">Rabbit Leaderboard</td>
-						</tr>
-						<tr>
-							<th>USERNAME</th>
-							<th>SCORE</th>
-						</tr>
-						<tr>
-							<td id="rabbitUsername1">-</td>
-							<td id="rabbitScore1">0000000</td>
-						</tr>
-						<tr>
-							<td id="rabbitUsername2">-</td>
-							<td id="rabbitScore2">0000000</td>
-						</tr>
-						<tr>
-							<td id="rabbitUsername3">-</td>
-							<td id="rabbitScore3">0000000</td>
-						</tr>
-						<tr>
-							<td id="rabbitUsername4">-</td>
-							<td id="rabbitScore4">0000000</td>
-						</tr>
-						<tr>
-							<td id="rabbitUsername5">-</td>
-							<td id="rabbitScore5">0000000</td>
-						</tr>
-					</table>
-				</td>
-			</tr>
-		</table>
-	</body>
-	<footer>
-		<script src="./JavaScript/Main.js" type="module"></script>
-	</footer>
+            function signUp() {
+                var xmlHttp = new XMLHttpRequest();
+
+                xmlHttp.open("POST", "http://localhost:8080/user/create/" + document.getElementById("username").value + "/"
+                                                                          + document.getElementById("password").value, true);
+                xmlHttp.setRequestHeader("Content-Type", "application/json");
+                xmlHttp.send();
+                xmlHttp.onreadystatechange = function () {
+                    if (this.readyState === XMLHttpRequest.DONE && this.status === 200) {
+                        getHighScoreLists();
+                    }
+                }
+            }
+        </script>
+
+        <script type="module">
+            // Because JavaScript is stupid, this roundabout method is needed to access Main.js.
+            import newInstance from "./JavaScript/Main.js"
+            module.newInstance = newInstance;
+        </script>
+    </head>
+    <body>
+        <table id="mainTable">
+            <tr>
+                <td colspan="2">
+                    <table id="login" class="panel">
+                        <td><input type="text", style="width: 250px" id="username" placeholder="USERNAME"/></td>
+                        <td><input type="text", style="width: 250px" id="password" placeholder="PASSWORD"/></td>
+                        <td><button onclick="getHighScoreLists()">LOGIN</button></td>
+                        <td><button onclick="signUp()">SIGN UP</button></td>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td id="game" class="panel">
+                    <canvas id="canvas" width="512px" height="512px"></canvas>
+                </td>
+                <td id="stats" class="panel">
+                    <table>
+                        <tr>
+                            <td colspan="2" align="center">Alien Leaderboard</td>
+                        </tr>
+                        <tr>
+                            <th>USERNAME</th>
+                            <th>SCORE</th>
+                        </tr>
+                        <tr>
+                            <td id="alienUsername1">-</td>
+                            <td id="alienScore1">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="alienUsername2">-</td>
+                            <td id="alienScore2">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="alienUsername3">-</td>
+                            <td id="alienScore3">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="alienUsername4">-</td>
+                            <td id="alienScore4">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="alienUsername5">-</td>
+                            <td id="alienScore5">0000000</td>
+                        </tr>
+                    </table>
+                    <table>
+                        <tr>
+                            <td colspan="2" align="center">Marine Leaderboard</td>
+                        </tr>
+                        <tr>
+                            <th>USERNAME</th>
+                            <th>SCORE</th>
+                        </tr>
+                        <tr>
+                            <td id="marineUsername1">-</td>
+                            <td id="marineScore1">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="marineUsername2">-</td>
+                            <td id="marineScore2">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="marineUsername3">-</td>
+                            <td id="marineScore3">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="marineUsername4">-</td>
+                            <td id="marineScore4">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="marineUsername5">-</td>
+                            <td id="marineScore5">0000000</td>
+                        </tr>
+                    </table>
+                    <table>
+                        <tr>
+                            <td colspan="2" align="center">Rabbit Leaderboard</td>
+                        </tr>
+                        <tr>
+                            <th>USERNAME</th>
+                            <th>SCORE</th>
+                        </tr>
+                        <tr>
+                            <td id="rabbitUsername1">-</td>
+                            <td id="rabbitScore1">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="rabbitUsername2">-</td>
+                            <td id="rabbitScore2">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="rabbitUsername3">-</td>
+                            <td id="rabbitScore3">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="rabbitUsername4">-</td>
+                            <td id="rabbitScore4">0000000</td>
+                        </tr>
+                        <tr>
+                            <td id="rabbitUsername5">-</td>
+                            <td id="rabbitScore5">0000000</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+    <footer>
+        <script src="./JavaScript/Main.js" type="module"></script>
+    </footer>
 </html>

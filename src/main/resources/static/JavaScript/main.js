@@ -8,32 +8,23 @@ import Bullet from "./Bullet.js";
 
 //#region [Global Variables]
 var username, password, key;
-var checkCredentials = true;
-
-var pageHue = 60;
-
-var mousePos = {
-	x: 0,
-	y: 0
-};
-var canClick = false;
-
-var pDown = false, enterDown = false;
-
-var gameState = 0;
 
 var spriteSheet = new Image();
 spriteSheet.src = "../Image/spriteSheet.png";
 
-var terrain;
-var player;
-var enemies;
+var mousePos = { x: 0, y: 0 };
 
+var gameState = 0;
+
+var terrain;
+
+var player;
+var playerBullets;
+
+var enemies;
+var enemyBullets;
 var spawnCooldown = 0;
 var enemyAttackCooldown = 180;
-
-var playerBullets;
-var enemyBullets;
 
 var particles = []; // Particles don't really need to be updated beyond page load.
 for(let i = 0; i < 100; i++) particles.push(new Array(randomInRange(0, 511), randomInRange(0, 511)));
@@ -43,29 +34,27 @@ for(let i = 0; i < 100; i++) particles.push(new Array(randomInRange(0, 511), ran
 var canvas = document.getElementById("canvas"), ctx = canvas.getContext("2d");
 canvas.addEventListener('mousemove', function(event) { mousePos = getMousePos(canvas, event); }, false);
 canvas.addEventListener('click', function() {
-	if(canClick) {
-		switch(gameState) {
-			case 0:
-				gameState = 1;
-				break;
-			case 1:
-				terrain = generateWorld(257, 5, 1);
-				if(mousePos.x >= 38 && mousePos.x <= 183) player = new Player(1, -4096, -4096);
-				if(mousePos.x >= 184 && mousePos.x <= 328) player = new Player(2, -4096, -4096);
-				if(mousePos.x >= 329 && mousePos.x <= 474) player = new Player(3, -4096, -4096);
-				enemies = [];
+	switch(gameState) {
+		case 0:
+			gameState = 1;
+			break;
+		case 1:
+			terrain = generateWorld(257, 5, 1);
+			if(mousePos.x >= 38 && mousePos.x <= 183) player = new Player(1, -4096, -4096);
+			if(mousePos.x >= 184 && mousePos.x <= 328) player = new Player(2, -4096, -4096);
+			if(mousePos.x >= 329 && mousePos.x <= 474) player = new Player(3, -4096, -4096);
+			enemies = [];
 
-				playerBullets = [];
-				enemyBullets = [];
+			playerBullets = [];
+			enemyBullets = [];
 
-				gameState = 2;
-				break;
-			case 4:
-				location.reload();
-				break;
-			default:
-				break;
-		}
+			gameState = 2;
+			break;
+		case 4:
+			location.reload();
+			break;
+		default:
+			break;
 	}
 }, false);
 
@@ -304,6 +293,8 @@ function drawPause() {
 }
 
 function drawGameOver() {
+	document.documentElement.style.setProperty("--hue", 0);
+
 	ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 	ctx.imageSmoothingEnabled = false;
 
@@ -334,6 +325,10 @@ function newInstance(authorization) {
 		if (this.readyState === XMLHttpRequest.DONE && this.status === 200) {
 			//Also gets the game started.
 			key = this.responseText;
+			username = document.getElementById("username").value;
+			password = document.getElementById("password").value;
+
+			document.documentElement.style.setProperty("--hue", 60);
 			setInterval(main, 17);
 		}
 	}
@@ -350,10 +345,8 @@ function canSpawn() {
 	xmlHttp.onreadystatechange = function () {
 		if (this.readyState === XMLHttpRequest.DONE && this.status === 200) {
 			response = this.responseText;
-			console.log(response);
 			
 			if(this.responseText == "true") {
-				console.log("Spawned");
 				var num = 0;
 				enemies.forEach(enemy => { if(enemy.type == 3) num++; });
 				
@@ -398,21 +391,10 @@ function gameOver() {
 
 //#region Main
 function main() {
-	if(checkCredentials) {
-		username = document.getElementById("username").value;
-		password = document.getElementById("password").value;
-		checkCredentials = false;
-	}
-
 	switch(gameState) {
 		case 0: // Main menu
-			canClick = true;
 			drawMenu();
-			if(!keys[13]) enterDown = false;
-			if(keys[13] && !enterDown) {
-				enterDown = true;
-				gameState = 1;
-			}
+			if(keys[13]) gameState = 1;
 			break;
 		case 1: // Selection screen
 			drawSelection();
@@ -450,6 +432,12 @@ function main() {
 
 				// Creates a new bullet, using the before mentioned distance calculation to determine velocity.
 				playerBullets.push(new Bullet(1, -player.x + 256, -player.y + 256, 10 * (-xDist / dist), 10 * (-yDist / dist)));
+				if(player.type == 1) {
+					playerBullets.push(new Bullet(1, -player.x + 256, -player.y + 256, 10 * (xDist / dist), 10 * (-yDist / dist)));
+					playerBullets.push(new Bullet(1, -player.x + 256, -player.y + 256, 10 * (-xDist / dist), 10 * (yDist / dist)));
+					playerBullets.push(new Bullet(1, -player.x + 256, -player.y + 256, 10 * (xDist / dist), 10 * (yDist / dist)));
+				}
+
 				if(playerBullets.length > 100) playerBullets.shift(); // Ensures the bullet count doesn't become absurd.
 
 				player.currentCooldown = player.cooldown;
@@ -474,7 +462,7 @@ function main() {
 
 			//#region Enemy Manager
 			// Site returns to default hue right before the check to ensure the site doesn't flicker.
-			document.documentElement.style.setProperty("--hue", pageHue);
+			document.documentElement.style.setProperty("--hue", 60);
 
 			// Checks to see if any enemies are dead.
 			for(let i = 0; i < enemies.length; i++) {
@@ -538,9 +526,8 @@ function main() {
 			//#endregion
 
 			if(player.health <= 0) gameOver();
-			if(!keys[80]) enterDown = false;
-			if(keys[80] && !enterDown) {
-				enterDown = true;
+			if(keys[80]) {
+				keys[80] = false;
 				gameState = 3;
 			}
 
@@ -550,19 +537,14 @@ function main() {
 			break;
 		case 3: // Pause
 			drawPause();
-			if(!keys[80]) pDown = false;
-			if(keys[80] && !pDown) {
-				pDown = true;
+			if(keys[80]) {
+				keys[80] = false;
 				gameState = 2;
 			}
 			break;
 		case 4: // Game over
 			drawGameOver();
-			if(!keys[13]) enterDown = false;
-			if(keys[13] && !enterDown) {
-				enterDown = true;
-				location.reload();
-			}
+			if(keys[13]) location.reload();
 			break;
 	}
 }

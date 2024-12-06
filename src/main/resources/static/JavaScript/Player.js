@@ -70,7 +70,7 @@ class Player {
             this.spriteIndex = 2;
             this.flip = false;
 
-            if(this.animationCooldown <= 0) {
+            if(this.animationCooldown <= 0 && this.type != 1) {
                 this.animationCooldown = 10;
 
                 if(this.animation == 0) this.animation = 16;
@@ -82,7 +82,7 @@ class Player {
             this.spriteIndex = 1;
             this.flip = false;
 
-            if(this.animationCooldown <= 0) {
+            if(this.animationCooldown <= 0 && this.type != 1) {
                 this.animationCooldown = 10;
 
                 if(this.animation == 0) this.animation = 16;
@@ -94,7 +94,7 @@ class Player {
             this.spriteIndex = 2;
             this.flip = true;
 
-            if(this.animationCooldown <= 0) {
+            if(this.animationCooldown <= 0 && this.type != 1) {
                 this.animationCooldown = 10;
 
                 if(this.animation == 0) this.animation = 16;
@@ -106,7 +106,7 @@ class Player {
             this.spriteIndex = 0;
             this.flip = false;
 
-            if(this.animationCooldown <= 0) {
+            if(this.animationCooldown <= 0 && this.type != 1) {
                 this.animationCooldown = 10;
 
                 if(this.animation == 0) this.animation = 16;
